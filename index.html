@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KidsMath Adventure</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    * {
+      font-family: 'Nunito', sans-serif;
+    }
+    
+    .title-font {
+      font-family: 'Fredoka', cursive;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(255, 183, 77, 0.4); }
+      50% { box-shadow: 0 0 40px rgba(255, 183, 77, 0.8); }
+    }
+    
+    @keyframes celebrate {
+      0% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.2) rotate(-5deg); }
+      50% { transform: scale(1.2) rotate(5deg); }
+      75% { transform: scale(1.2) rotate(-5deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    
+    @keyframes confetti {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100px) rotate(720deg); opacity: 0; }
+    }
+    
+    @keyframes slide-up {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    
+    .float-animation {
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    .pulse-glow {
+      animation: pulse-glow 2s ease-in-out infinite;
+    }
+    
+    .celebrate {
+      animation: celebrate 0.6s ease-in-out;
+    }
+    
+    .slide-up {
+      animation: slide-up 0.4s ease-out forwards;
+    }
+    
+    .shake {
+      animation: shake 0.4s ease-in-out;
+    }
+    
+    .confetti-piece {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      animation: confetti 1s ease-out forwards;
+    }
+    
+    .progress-bar {
+      background: linear-gradient(90deg, #FFB74D, #FF8A65, #FFB74D);
+      background-size: 200% 100%;
+      animation: shimmer 2s linear infinite;
+    }
+    
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    
+    .card-gradient {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #FFB74D 0%, #FF8A65 100%);
+      transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(255, 138, 101, 0.3);
+    }
+    
+    .answer-btn {
+      transition: all 0.2s ease;
+    }
+    
+    .answer-btn:hover {
+      transform: scale(1.05);
+    }
+    
+    .star-badge {
+      filter: drop-shadow(0 2px 4px rgba(255, 193, 7, 0.4));
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="h-full bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-800 overflow-auto">
+  <div id="app" class="min-h-full w-full"><!-- Welcome Screen -->
+   <div id="welcome-screen" class="min-h-full flex flex-col items-center justify-center p-6">
+    <div class="text-center slide-up">
+     <div class="text-8xl mb-4 float-animation">
+      🧮
+     </div>
+     <h1 id="main-title" class="title-font text-5xl md:text-6xl font-bold text-white mb-2 drop-shadow-lg">KidsMath Adventure</h1>
+     <p id="welcome-message" class="text-xl text-purple-200 mb-8">Selamat Datang! Ayo Belajar Matematika! 🌟</p>
+     <div class="bg-white/10 backdrop-blur-lg rounded-3xl p-8 max-w-md mx-auto border border-white/20">
+      <div class="space-y-4">
+       <div><label class="block text-white text-left mb-2 font-semibold">Nama Kamu 👋</label> <input type="text" id="player-name" placeholder="Masukkan nama..." class="w-full px-4 py-3 rounded-xl bg-white/20 border border-white/30 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-yellow-400">
+       </div>
+       <div><label class="block text-white text-left mb-2 font-semibold">Umur Kamu 🎂</label> <select id="player-age" class="w-full px-4 py-3 rounded-xl bg-white/20 border border-white/30 text-white focus:outline-none focus:ring-2 focus:ring-yellow-400"> <option value="" class="text-gray-800">Pilih umur...</option> </select>
+       </div><button onclick="startGame()" class="btn-primary w-full py-4 rounded-xl text-white font-bold text-lg mt-4 pulse-glow"> 🚀 Mulai Petualangan! </button>
+      </div>
+     </div><button onclick="showRanking()" class="mt-6 text-yellow-300 hover:text-yellow-100 font-semibold flex items-center gap-2 mx-auto"> 🏆 Lihat Ranking </button>
+    </div>
+   </div><!-- Game Screen -->
+   <div id="game-screen" class="hidden min-h-full flex flex-col p-4 md:p-6"><!-- Header -->
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+     <div class="flex items-center gap-4"><button onclick="goHome()" class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center text-white hover:bg-white/30 transition"> ← </button>
+      <div>
+       <p class="text-white/70 text-sm">Pemain</p>
+       <p id="display-name" class="text-white font-bold text-lg"></p>
+      </div>
+     </div>
+     <div class="flex items-center gap-6">
+      <div class="text-center">
+       <p class="text-white/70 text-xs">Level</p>
+       <p id="display-level" class="text-2xl font-bold text-yellow-400 title-font">1</p>
+      </div>
+      <div class="text-center">
+       <p class="text-white/70 text-xs">Total Poin</p>
+       <p id="display-total-points" class="text-2xl font-bold text-green-400 title-font">0</p>
+      </div>
+     </div>
+    </div><!-- Progress Bar -->
+    <div class="bg-white/10 rounded-full h-6 mb-6 overflow-hidden border border-white/20">
+     <div id="progress-bar" class="progress-bar h-full rounded-full transition-all duration-500 flex items-center justify-end pr-2" style="width: 0%"><span id="progress-text" class="text-xs font-bold text-white drop-shadow">0/100</span>
+     </div>
+    </div><!-- Question Card -->
+    <div class="flex-1 flex flex-col items-center justify-center">
+     <div id="question-card" class="bg-white/10 backdrop-blur-lg rounded-3xl p-8 max-w-lg w-full border border-white/20 slide-up">
+      <div class="text-center mb-6">
+       <p class="text-white/70 mb-2">Pertanyaan <span id="question-number">1</span></p>
+       <div id="question-text" class="text-4xl md:text-5xl font-bold text-white title-font mb-2">
+        5 + 3 = ?
+       </div>
+       <p id="question-hint" class="text-purple-300 text-sm"></p>
+      </div>
+      <div id="answers-grid" class="grid grid-cols-2 gap-4"><!-- Answers will be inserted here -->
+      </div><!-- Feedback -->
+      <div id="feedback" class="hidden mt-6 text-center py-4 rounded-xl">
+       <p id="feedback-text" class="text-xl font-bold"></p>
+       <p id="feedback-points" class="text-sm mt-1"></p>
+      </div>
+     </div><!-- Streak Counter -->
+     <div id="streak-display" class="mt-4 flex items-center gap-2 text-yellow-400"><span>🔥</span> <span id="streak-count" class="font-bold">0</span> <span class="text-white/70">Streak</span>
+     </div>
+    </div><!-- Confetti Container -->
+    <div id="confetti-container" class="fixed inset-0 pointer-events-none overflow-hidden"></div>
+   </div><!-- Level Up Screen -->
+   <div id="levelup-screen" class="hidden min-h-full flex flex-col items-center justify-center p-6">
+    <div class="text-center slide-up">
+     <div class="text-8xl mb-4 celebrate">
+      🎉
+     </div>
+     <h2 class="title-font text-4xl md:text-5xl font-bold text-white mb-2">Level Naik!</h2>
+     <p class="text-xl text-purple-200 mb-6">Selamat! Kamu berhasil ke Level <span id="new-level" class="text-yellow-400 font-bold">2</span>!</p><!-- Reward -->
+     <div id="reward-card" class="bg-white/10 backdrop-blur-lg rounded-3xl p-6 max-w-sm mx-auto border border-yellow-400/50 mb-6">
+      <p class="text-white/70 mb-2">Hadiah Untukmu! 🎁</p>
+      <div id="reward-badge" class="text-6xl mb-2"></div>
+      <p id="reward-name" class="text-xl font-bold text-yellow-400"></p>
+      <p id="reward-desc" class="text-white/70 text-sm mt-1"></p>
+     </div>
+     <div class="flex flex-col gap-3 max-w-xs mx-auto"><button onclick="continueGame()" class="btn-primary py-4 rounded-xl text-white font-bold text-lg pulse-glow"> 🚀 Lanjut Main! </button> <button onclick="showRanking()" class="bg-white/20 py-3 rounded-xl text-white font-semibold hover:bg-white/30 transition"> 🏆 Lihat Ranking </button>
+     </div>
+    </div>
+   </div><!-- Ranking Screen -->
+   <div id="ranking-screen" class="hidden min-h-full flex flex-col p-4 md:p-6">
+    <div class="flex items-center gap-4 mb-6"><button onclick="goHome()" class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center text-white hover:bg-white/30 transition"> ← </button>
+     <h2 class="title-font text-3xl font-bold text-white">🏆 Ranking</h2>
+    </div>
+    <div id="ranking-list" class="space-y-3 max-w-lg mx-auto w-full"><!-- Ranking items will be inserted here -->
+    </div>
+    <div id="empty-ranking" class="hidden flex-1 flex flex-col items-center justify-center text-center">
+     <div class="text-6xl mb-4">
+      📊
+     </div>
+     <p class="text-white/70">Belum ada pemain terdaftar.</p>
+     <p class="text-white/50 text-sm">Jadilah yang pertama!</p>
+    </div>
+   </div>
+  </div>
+  <script>
+    // Default configuration
+    const defaultConfig = {
+      app_title: 'KidsMath Adventure',
+      welcome_text: 'Selamat Datang! Ayo Belajar Matematika! 🌟',
+      background_color: '#312e81',
+      surface_color: '#ffffff1a',
+      text_color: '#ffffff',
+      primary_action_color: '#FFB74D',
+      secondary_action_color: '#a78bfa'
+    };
+
+    let config = { ...defaultConfig };
+    let players = [];
+    let currentPlayer = null;
+    let currentQuestion = null;
+    let questionCount = 0;
+    let streak = 0;
+    let isAnswering = false;
+
+    // Rewards for each level
+    const rewards = [
+      { badge: '⭐', name: 'Bintang Pemula', desc: 'Selamat memulai petualangan!' },
+      { badge: '🌟', name: 'Bintang Bersinar', desc: 'Kamu mulai bersinar!' },
+      { badge: '🏅', name: 'Medali Perunggu', desc: 'Hebat! Terus semangat!' },
+      { badge: '🥈', name: 'Medali Perak', desc: 'Luar biasa! Kamu semakin pintar!' },
+      { badge: '🥇', name: 'Medali Emas', desc: 'WOW! Kamu juara!' },
+      { badge: '👑', name: 'Mahkota Raja', desc: 'Raja Matematika!' },
+      { badge: '🦸', name: 'Super Hero', desc: 'Pahlawan Angka!' },
+      { badge: '🧙', name: 'Penyihir Matematika', desc: 'Master of Numbers!' },
+      { badge: '🚀', name: 'Astronot Pintar', desc: 'Menjelajah Galaksi Angka!' },
+      { badge: '🌈', name: 'Legenda Pelangi', desc: 'Legendaris!' }
+    ];
+
+    // Initialize age options
+    function initAgeOptions() {
+      const select = document.getElementById('player-age');
+      for (let i = 1; i <= 17; i++) {
+        const option = document.createElement('option');
+        option.value = i;
+        option.textContent = `${i} tahun`;
+        option.className = 'text-gray-800';
+        select.appendChild(option);
+      }
+    }
+
+    // Generate question based on age and level
+    function generateQuestion(age, level) {
+      const difficulty = Math.min(age, 10) + Math.floor(level / 2);
+      let num1, num2, operator, answer, hint;
+      
+      const operations = ['+', '-'];
+      if (difficulty >= 4) operations.push('×');
+      if (difficulty >= 6) operations.push('÷');
+      
+      operator = operations[Math.floor(Math.random() * operations.length)];
+      
+      switch (operator) {
+        case '+':
+          num1 = Math.floor(Math.random() * (difficulty * 5)) + 1;
+          num2 = Math.floor(Math.random() * (difficulty * 5)) + 1;
+          answer = num1 + num2;
+          hint = 'Penjumlahan';
+          break;
+        case '-':
+          num1 = Math.floor(Math.random() * (difficulty * 5)) + difficulty;
+          num2 = Math.floor(Math.random() * num1) + 1;
+          answer = num1 - num2;
+          hint = 'Pengurangan';
+          break;
+        case '×':
+          num1 = Math.floor(Math.random() * Math.min(difficulty, 12)) + 1;
+          num2 = Math.floor(Math.random() * Math.min(difficulty, 12)) + 1;
+          answer = num1 * num2;
+          hint = 'Perkalian';
+          break;
+        case '÷':
+          num2 = Math.floor(Math.random() * Math.min(difficulty, 10)) + 1;
+          answer = Math.floor(Math.random() * Math.min(difficulty, 10)) + 1;
+          num1 = num2 * answer;
+          hint = 'Pembagian';
+          break;
+      }
+      
+      return { num1, num2, operator, answer, hint };
+    }
+
+    // Generate wrong answers
+    function generateAnswers(correctAnswer) {
+      const answers = [correctAnswer];
+      while (answers.length < 4) {
+        const offset = Math.floor(Math.random() * 10) - 5;
+        const wrongAnswer = correctAnswer + (offset === 0 ? 1 : offset);
+        if (wrongAnswer > 0 && !answers.includes(wrongAnswer)) {
+          answers.push(wrongAnswer);
+        }
+      }
+      return answers.sort(() => Math.random() - 0.5);
+    }
+
+    // Display question
+    function displayQuestion() {
+      if (!currentPlayer) return;
+      
+      questionCount++;
+      currentQuestion = generateQuestion(currentPlayer.age, currentPlayer.current_level);
+      
+      document.getElementById('question-number').textContent = questionCount;
+      document.getElementById('question-text').textContent = 
+        `${currentQuestion.num1} ${currentQuestion.operator} ${currentQuestion.num2} = ?`;
+      document.getElementById('question-hint').textContent = currentQuestion.hint;
+      
+      const answers = generateAnswers(currentQuestion.answer);
+      const grid = document.getElementById('answers-grid');
+      grid.innerHTML = '';
+      
+      const colors = ['bg-pink-500', 'bg-blue-500', 'bg-green-500', 'bg-purple-500'];
+      
+      answers.forEach((ans, i) => {
+        const btn = document.createElement('button');
+        btn.className = `answer-btn ${colors[i]} hover:brightness-110 py-6 rounded-2xl text-white text-2xl font-bold shadow-lg`;
+        btn.textContent = ans;
+        btn.onclick = () => checkAnswer(ans);
+        grid.appendChild(btn);
+      });
+      
+      document.getElementById('feedback').classList.add('hidden');
+      isAnswering = false;
+    }
+
+    // Check answer
+    async function checkAnswer(selected) {
+      if (isAnswering) return;
+      isAnswering = true;
+      
+      const feedback = document.getElementById('feedback');
+      const feedbackText = document.getElementById('feedback-text');
+      const feedbackPoints = document.getElementById('feedback-points');
+      
+      if (selected === currentQuestion.answer) {
+        // Correct!
+        streak++;
+        const points = 10 + (streak > 1 ? streak * 2 : 0);
+        currentPlayer.current_points += points;
+        currentPlayer.total_points += points;
+        
+        feedback.className = 'mt-6 text-center py-4 rounded-xl bg-green-500/30 border border-green-400';
+        feedbackText.textContent = '✅ Benar! Hebat!';
+        feedbackPoints.textContent = `+${points} poin ${streak > 1 ? `(🔥 ${streak}x streak bonus!)` : ''}`;
+        
+        document.getElementById('question-card').classList.add('celebrate');
+        setTimeout(() => document.getElementById('question-card').classList.remove('celebrate'), 600);
+        
+        if (streak >= 3) createConfetti();
+        
+      } else {
+        // Wrong
+        streak = 0;
+        feedback.className = 'mt-6 text-center py-4 rounded-xl bg-red-500/30 border border-red-400';
+        feedbackText.textContent = `❌ Oops! Jawabannya ${currentQuestion.answer}`;
+        feedbackPoints.textContent = 'Coba lagi ya!';
+        
+        document.getElementById('question-card').classList.add('shake');
+        setTimeout(() => document.getElementById('question-card').classList.remove('shake'), 400);
+      }
+      
+      feedback.classList.remove('hidden');
+      updateDisplay();
+      
+      // Save progress
+      await saveProgress();
+      
+      // Check for level up
+      if (currentPlayer.current_points >= 100) {
+        setTimeout(() => levelUp(), 1500);
+      } else {
+        setTimeout(() => displayQuestion(), 1500);
+      }
+      
+      document.getElementById('streak-count').textContent = streak;
+    }
+
+    // Level up
+    async function levelUp() {
+      currentPlayer.current_level++;
+      currentPlayer.current_points = currentPlayer.current_points - 100;
+      
+      // Add badge
+      const rewardIndex = Math.min(currentPlayer.current_level - 1, rewards.length - 1);
+      const reward = rewards[rewardIndex];
+      
+      const badges = currentPlayer.badges ? currentPlayer.badges.split(',') : [];
+      if (!badges.includes(reward.badge)) {
+        badges.push(reward.badge);
+        currentPlayer.badges = badges.join(',');
+      }
+      
+      await saveProgress();
+      
+      // Show level up screen
+      document.getElementById('new-level').textContent = currentPlayer.current_level;
+      document.getElementById('reward-badge').textContent = reward.badge;
+      document.getElementById('reward-name').textContent = reward.name;
+      document.getElementById('reward-desc').textContent = reward.desc;
+      
+      showScreen('levelup-screen');
+      createConfetti();
+    }
+
+    // Save progress
+    async function saveProgress() {
+      if (!currentPlayer || !window.dataSdk) return;
+      
+      const result = await window.dataSdk.update(currentPlayer);
+      if (!result.isOk) {
+        console.error('Failed to save progress');
+      }
+    }
+
+    // Update display
+    function updateDisplay() {
+      if (!currentPlayer) return;
+      
+      document.getElementById('display-name').textContent = currentPlayer.player_name;
+      document.getElementById('display-level').textContent = currentPlayer.current_level;
+      document.getElementById('display-total-points').textContent = currentPlayer.total_points;
+      
+      const progress = Math.min(currentPlayer.current_points, 100);
+      document.getElementById('progress-bar').style.width = `${progress}%`;
+      document.getElementById('progress-text').textContent = `${currentPlayer.current_points}/100`;
+    }
+
+    // Create confetti
+    function createConfetti() {
+      const container = document.getElementById('confetti-container');
+      const colors = ['#FFB74D', '#FF8A65', '#4FC3F7', '#81C784', '#BA68C8', '#F06292'];
+      
+      for (let i = 0; i < 30; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti-piece';
+        confetti.style.left = `${Math.random() * 100}%`;
+        confetti.style.top = `${Math.random() * 50}%`;
+        confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+        confetti.style.animationDelay = `${Math.random() * 0.5}s`;
+        container.appendChild(confetti);
+        
+        setTimeout(() => confetti.remove(), 1500);
+      }
+    }
+
+    // Show screen
+    function showScreen(screenId) {
+      ['welcome-screen', 'game-screen', 'levelup-screen', 'ranking-screen'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(screenId).classList.remove('hidden');
+    }
+
+    // Start game
+    async function startGame() {
+      const name = document.getElementById('player-name').value.trim();
+      const age = parseInt(document.getElementById('player-age').value);
+      
+      if (!name) {
+        document.getElementById('player-name').classList.add('shake');
+        setTimeout(() => document.getElementById('player-name').classList.remove('shake'), 400);
+        return;
+      }
+      
+      if (!age) {
+        document.getElementById('player-age').classList.add('shake');
+        setTimeout(() => document.getElementById('player-age').classList.remove('shake'), 400);
+        return;
+      }
+      
+      // Check if player exists
+      const existingPlayer = players.find(p => p.player_name.toLowerCase() === name.toLowerCase());
+      
+      if (existingPlayer) {
+        currentPlayer = existingPlayer;
+      } else {
+        // Create new player
+        if (players.length >= 999) {
+          const notice = document.createElement('div');
+          notice.className = 'text-red-400 text-sm mt-2';
+          notice.textContent = 'Maaf, batas pemain sudah tercapai!';
+          document.getElementById('player-name').parentNode.appendChild(notice);
+          setTimeout(() => notice.remove(), 3000);
+          return;
+        }
+        
+        const newPlayer = {
+          player_name: name,
+          age: age,
+          current_level: 1,
+          total_points: 0,
+          current_points: 0,
+          badges: '⭐',
+          created_at: new Date().toISOString()
+        };
+        
+        if (window.dataSdk) {
+          const result = await window.dataSdk.create(newPlayer);
+          if (!result.isOk) {
+            console.error('Failed to create player');
+            return;
+          }
+        }
+        
+        // Wait for data update
+        await new Promise(resolve => setTimeout(resolve, 500));
+        currentPlayer = players.find(p => p.player_name.toLowerCase() === name.toLowerCase()) || { ...newPlayer, __backendId: 'temp' };
+      }
+      
+      questionCount = 0;
+      streak = 0;
+      
+      showScreen('game-screen');
+      updateDisplay();
+      displayQuestion();
+    }
+
+    // Continue game after level up
+    function continueGame() {
+      questionCount = 0;
+      showScreen('game-screen');
+      updateDisplay();
+      displayQuestion();
+    }
+
+    // Go home
+    function goHome() {
+      currentPlayer = null;
+      document.getElementById('player-name').value = '';
+      document.getElementById('player-age').value = '';
+      showScreen('welcome-screen');
+    }
+
+    // Show ranking
+    function showRanking() {
+      const container = document.getElementById('ranking-list');
+      const emptyState = document.getElementById('empty-ranking');
+      
+      if (players.length === 0) {
+        container.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+      } else {
+        container.classList.remove('hidden');
+        emptyState.classList.add('hidden');
+        
+        // Sort by total points
+        const sorted = [...players].sort((a, b) => b.total_points - a.total_points);
+        
+        container.innerHTML = '';
+        sorted.slice(0, 10).forEach((player, index) => {
+          const rank = index + 1;
+          const medals = ['🥇', '🥈', '🥉'];
+          const rankDisplay = rank <= 3 ? medals[rank - 1] : `#${rank}`;
+          
+          const badges = player.badges ? player.badges.split(',').slice(-3).join(' ') : '⭐';
+          
+          const item = document.createElement('div');
+          item.className = `bg-white/10 backdrop-blur-lg rounded-2xl p-4 border border-white/20 flex items-center gap-4 slide-up`;
+          item.style.animationDelay = `${index * 0.1}s`;
+          
+          item.innerHTML = `
+            <div class="text-2xl font-bold ${rank <= 3 ? 'text-yellow-400' : 'text-white/50'} w-10 text-center">${rankDisplay}</div>
+            <div class="flex-1">
+              <p class="text-white font-bold">${player.player_name}</p>
+              <p class="text-white/50 text-sm">Level ${player.current_level} • ${player.age} tahun</p>
+            </div>
+            <div class="text-right">
+              <p class="text-yellow-400 font-bold">${player.total_points} pts</p>
+              <p class="text-lg">${badges}</p>
+            </div>
+          `;
+          
+          container.appendChild(item);
+        });
+      }
+      
+      showScreen('ranking-screen');
+    }
+
+    // Apply config to UI
+    function applyConfig() {
+      document.getElementById('main-title').textContent = config.app_title || defaultConfig.app_title;
+      document.getElementById('welcome-message').textContent = config.welcome_text || defaultConfig.welcome_text;
+    }
+
+    // Data handler
+    const dataHandler = {
+      onDataChanged(data) {
+        players = data;
+        
+        // Update current player reference if playing
+        if (currentPlayer && currentPlayer.__backendId) {
+          const updated = players.find(p => p.__backendId === currentPlayer.__backendId);
+          if (updated) {
+            currentPlayer = updated;
+            if (!document.getElementById('game-screen').classList.contains('hidden')) {
+              updateDisplay();
+            }
+          }
+        }
+      }
+    };
+
+    // Element SDK handler
+    const elementHandler = {
+      defaultConfig,
+      async onConfigChange(newConfig) {
+        config = { ...defaultConfig, ...newConfig };
+        applyConfig();
+      },
+      mapToCapabilities(cfg) {
+        return {
+          recolorables: [
+            {
+              get: () => cfg.background_color || defaultConfig.background_color,
+              set: (v) => { cfg.background_color = v; window.elementSdk.setConfig({ background_color: v }); }
+            },
+            {
+              get: () => cfg.surface_color || defaultConfig.surface_color,
+              set: (v) => { cfg.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); }
+            },
+            {
+              get: () => cfg.text_color || defaultConfig.text_color,
+              set: (v) => { cfg.text_color = v; window.elementSdk.setConfig({ text_color: v }); }
+            },
+            {
+              get: () => cfg.primary_action_color || defaultConfig.primary_action_color,
+              set: (v) => { cfg.primary_action_color = v; window.elementSdk.setConfig({ primary_action_color: v }); }
+            },
+            {
+              get: () => cfg.secondary_action_color || defaultConfig.secondary_action_color,
+              set: (v) => { cfg.secondary_action_color = v; window.elementSdk.setConfig({ secondary_action_color: v }); }
+            }
+          ],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        };
+      },
+      mapToEditPanelValues(cfg) {
+        return new Map([
+          ['app_title', cfg.app_title || defaultConfig.app_title],
+          ['welcome_text', cfg.welcome_text || defaultConfig.welcome_text]
+        ]);
+      }
+    };
+
+    // Initialize
+    async function init() {
+      initAgeOptions();
+      
+      if (window.elementSdk) {
+        window.elementSdk.init(elementHandler);
+      }
+      
+      if (window.dataSdk) {
+        await window.dataSdk.init(dataHandler);
+      }
+      
+      applyConfig();
+    }
+
+    init();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c137f9dc713c6b2',t:'MTc2ODk2Mzc2OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
